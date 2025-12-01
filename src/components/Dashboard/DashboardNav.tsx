@@ -61,8 +61,7 @@ export default function DashboardNav() {
   const [filters, setFilters] = useState<FilterState>({
     region: "Domestic",
     city: "Gurugram",
-    date: "Today (01 Apr 2024)",
-    status: ["active"]
+    date: "Today (01 Apr 2024)"
   });
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
