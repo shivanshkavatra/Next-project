@@ -1,130 +1,161 @@
-// const filterConfig = [{
-//     type: "Select",
-//     label: "Region",
-//     options: ["Domestic", "International"]
-//     key: "region"
-// }]
-
-// export default function Filter({setFilter, filter, filterConfig}){
-//     function onChange(key : string , value : string)
-// {
-//     setFilter((prev) =>
-//     {
-//         return({...prev , [key]: value})
-//     })
-
-// }
-//     return(
-//         <>
-
-//         </>
-//     )
-// }
-
-// // searchable dropdown, multiselect dropdown, date range picker, search bar
-// // if more than 3 filter, then show a filter button clicking which will show a filter modal.
-
-// components/Filter.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Select,
   MenuItem,
   Button,
-  SelectChangeEvent,
   Stack,
   Dialog,
   DialogTitle,
-  DialogContent,
   DialogActions,
   Box,
   TextField,
+  Typography,
+  Checkbox,
+  FormControlLabel,
+  ListItemButton,
+  ListItemText,
+  Autocomplete,
+  IconButton,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import FilterListIcon from "@mui/icons-material/FilterList";
+import CloseIcon from "@mui/icons-material/Close";
+import SearchIcon from "@mui/icons-material/Search";
 
-// Reuse your existing styles
-import { dropdownStyle, dateButtonStyle } from "../Dashboard/Dashboard.styles";
+import {
+  dropdownStyle,
+  dateButtonStyle,
+  inputBaseStyle,
+  modalContentStyle,
+  modalLeftRailStyle,
+  modalRightRailStyle,
+  modalListItemStyle,
+} from "../Dashboard/Dashboard.styles";
 
-// Types (defined above)
-import { FilterConfigItem } from "../../types"; // or define inline
+import { FilterConfigItem, FilterState, FilterOption } from "../../types";
 
 interface FilterProps {
   filterConfig: FilterConfigItem[];
-  filters: Record<string, any>; // The single state object
-  setFilters: React.Dispatch<React.SetStateAction<Record<string, any>>>;
+  filters: FilterState;
+  setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
+  maxInline?: number; 
+  showOverflowButton?: boolean; // New Control Prop
 }
 
-export default function Filter({
-  filterConfig,
-  filters,
-  setFilters,
+export default function Filter({ 
+  filterConfig, 
+  filters, 
+  setFilters, 
+  maxInline = 3,
+  showOverflowButton = true // Default to true
 }: FilterProps) {
   const [openModal, setOpenModal] = useState(false);
+  const [activeModalFilterKey, setActiveModalFilterKey] = useState<string>("");
 
-  // 1. The Single Handler for all inputs
-  const handleChange = (key: string, value: any) => {
-    setFilters((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
+  const handleFilterChange = (key: string, value: any) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
-  // 2. The Switch Logic to render specific components based on "type"
-  const renderInput = (config: FilterConfigItem) => {
-    switch (config.type) {
+  const visibleFilters = filterConfig.slice(0, maxInline);
+  const hiddenFilters = filterConfig.slice(maxInline);
+
+  // --- Renderers for the TOP BAR (Inline) ---
+  const renderInlineInput = (config: FilterConfigItem) => {
+    const { key, type, options, label, placeholder, disabled } = config;
+    const value = filters[key];
+
+    switch (type) {
       case "Select":
         return (
           <Select
-            key={config.key}
-            value={filters[config.key] || ""}
-            onChange={(e: SelectChangeEvent) =>
-              handleChange(config.key, e.target.value)
-            }
+            key={key}
+            disabled={disabled}
+            value={value || ""}
+            onChange={(e) => handleFilterChange(key, e.target.value)}
             displayEmpty
             size="small"
             IconComponent={ExpandMoreIcon}
             sx={dropdownStyle}
+            renderValue={(selected) => {
+              if (!selected) return <Typography color="text.secondary">{label}</Typography>;
+              const opt = options?.find((o) => o.value === selected);
+              return opt ? opt.label : selected;
+            }}
           >
-            {/* Handle if options are strings or objects */}
-            {config.options?.map((opt) => {
-              const val = typeof opt === "string" ? opt : opt.value;
-              const lbl = typeof opt === "string" ? opt : opt.label;
-              return (
-                <MenuItem key={val} value={val}>
-                  {lbl}
-                </MenuItem>
-              );
-            })}
+            {options?.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
           </Select>
         );
 
       case "Date":
         return (
-          // This is a visual representation.
-          // In a real app, you'd wrap a DatePicker here or use a hidden date input.
-          <Button
-            key={config.key}
+           <Button
+            key={key}
+            // 1. Removed `disabled={disabled}` to prevent gray color
             variant="outlined"
             endIcon={<CalendarTodayIcon fontSize="small" />}
-            sx={dateButtonStyle}
-            onClick={() => {
-              /* Open Date Picker Logic */
+            sx={{
+              ...dateButtonStyle,
+              // 2. Apply pointer-events: none to make it unclickable without changing color
+              ...(disabled && { pointerEvents: "none", cursor: "default" }) 
+            }}
+            onClick={() => { 
+              if (!disabled) {
+                /* Open Picker logic */ 
+              }
             }}
           >
-            {filters[config.key] || config.label || "Select Date"}
+            {value || label}
           </Button>
+        );
+
+      case "SearchableSelect":
+      case "MultiSelect":
+        return (
+          <Autocomplete
+            key={key}
+            disabled={disabled}
+            multiple={type === "MultiSelect"}
+            options={options || []}
+            getOptionLabel={(option) => option.label}
+            value={
+              type === "MultiSelect"
+                ? (options?.filter((o) => (value || []).includes(o.value)) || [])
+                : (options?.find((o) => o.value === value) || null)
+            }
+            onChange={(_, newValue: any) => {
+              if (type === "MultiSelect") {
+                handleFilterChange(key, newValue.map((v: FilterOption) => v.value));
+              } else {
+                handleFilterChange(key, newValue ? newValue.value : "");
+              }
+            }}
+            popupIcon={<ExpandMoreIcon />}
+            size="small"
+            limitTags={1}
+            sx={{ minWidth: 160, ...inputBaseStyle }}
+            renderInput={(params) => (
+              <TextField {...params} placeholder={label} variant="outlined" />
+            )}
+          />
         );
 
       case "Search":
         return (
           <TextField
-            key={config.key}
-            placeholder={config.label}
-            value={filters[config.key] || ""}
-            onChange={(e) => handleChange(config.key, e.target.value)}
+            key={key}
+            disabled={disabled}
+            placeholder={placeholder || label}
+            value={value || ""}
+            onChange={(e) => handleFilterChange(key, e.target.value)}
             size="small"
-            sx={{ bgcolor: "#FCFDFD" }}
+            InputProps={{
+              startAdornment: <SearchIcon fontSize="small" sx={{ mr: 1, color: "text.disabled" }} />,
+            }}
+            sx={{ ...inputBaseStyle, minWidth: 200 }}
           />
         );
 
@@ -133,48 +164,162 @@ export default function Filter({
     }
   };
 
-  // 3. Logic to hide items if > 3
-  const visibleFilters = filterConfig.slice(0, 3);
-  const hiddenFilters = filterConfig.slice(3);
+  // --- Renderers for the MODAL ---
+  const renderModalContent = (config: FilterConfigItem) => {
+    const { key, type, options, label, disabled } = config;
+    const value = filters[key];
+
+    if (type === "Select" || type === "MultiSelect" || type === "SearchableSelect") {
+      return (
+        <Stack spacing={1}>
+          <Typography variant="subtitle2" sx={{ mb: 1, color: "text.secondary" }}>
+            Select {label}
+          </Typography>
+          {options?.map((opt) => {
+            const isSelected = type === "MultiSelect" 
+              ? (value || []).includes(opt.value)
+              : value === opt.value;
+
+            return (
+              <FormControlLabel
+                key={opt.value}
+                disabled={disabled}
+                control={
+                  <Checkbox
+                    checked={isSelected}
+                    onChange={() => {
+                      if (type === "MultiSelect") {
+                        const currentArr = value || [];
+                        if (isSelected) {
+                          handleFilterChange(key, currentArr.filter((v: any) => v !== opt.value));
+                        } else {
+                          handleFilterChange(key, [...currentArr, opt.value]);
+                        }
+                      } else {
+                        handleFilterChange(key, isSelected ? "" : opt.value);
+                      }
+                    }}
+                  />
+                }
+                label={opt.label}
+              />
+            );
+          })}
+        </Stack>
+      );
+    }
+    
+    if (type === "Date") {
+        return (
+             <TextField
+              label={label}
+              disabled={disabled}
+              type="date"
+              size="small"
+              InputLabelProps={{ shrink: true }}
+              value={value || ""}
+              onChange={(e) => handleFilterChange(key, e.target.value)}
+              fullWidth
+            />
+        )
+    }
+
+    return null;
+  };
+
+  useEffect(() => {
+    if (openModal && !activeModalFilterKey) {
+      const defaultKey = hiddenFilters.length > 0 
+        ? hiddenFilters[0].key 
+        : filterConfig[0]?.key;
+      
+      if (defaultKey) setActiveModalFilterKey(defaultKey);
+    }
+  }, [openModal, activeModalFilterKey, filterConfig, hiddenFilters]);
+
+  const activeConfig = filterConfig.find((f) => f.key === activeModalFilterKey);
 
   return (
     <>
       <Stack direction="row" spacing={1.5} alignItems="center">
-        {/* Render First 3 */}
-        {visibleFilters.map((config) => renderInput(config))}
+        {/* 1. Visible Filters */}
+        {visibleFilters.map((config) => renderInlineInput(config))}
 
-        {/* If more than 3, show Filter Button */}
-        {hiddenFilters.length > 0 && (
+        {/* 2. "Filter (n)" Button - CONDITIONAL RENDER */}
+        {showOverflowButton && hiddenFilters.length > 0 && (
           <Button
             variant="outlined"
-            startIcon={<FilterListIcon />}
+            endIcon={<ExpandMoreIcon fontSize="small" />} 
             onClick={() => setOpenModal(true)}
-            sx={{ ...dateButtonStyle, px: 2 }}
+            sx={{ ...dateButtonStyle, minWidth: "auto", px: 2 }} 
           >
-            More Filters
+            Filter ({hiddenFilters.length})
           </Button>
         )}
       </Stack>
 
-      {/* Modal for Extra Filters */}
       <Dialog
         open={openModal}
         onClose={() => setOpenModal(false)}
+        maxWidth="md"
         fullWidth
-        maxWidth="xs"
+        PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
       >
-        <DialogTitle>All Filters</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-            {/* Render ALL filters or just the hidden ones depending on preference. 
-                Here rendering hidden ones. */}
-            {hiddenFilters.map((config) => (
-              <Box key={config.key}>{renderInput(config)}</Box>
-            ))}
+        <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", p: 2, borderBottom: '1px solid #eee' }}>
+          <Typography variant="h6" fontWeight={600}>All Filters</Typography>
+          <IconButton onClick={() => setOpenModal(false)} size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+
+        <Box sx={modalContentStyle}>
+          <Box sx={modalLeftRailStyle}>
+            {filterConfig.map((config) => {
+              const isActive = activeModalFilterKey === config.key;
+              const hasValue = Array.isArray(filters[config.key]) 
+                ? filters[config.key].length > 0 
+                : !!filters[config.key];
+
+              return (
+                <ListItemButton
+                  key={config.key}
+                  selected={isActive}
+                  disabled={config.disabled}
+                  onClick={() => setActiveModalFilterKey(config.key)}
+                  sx={modalListItemStyle(isActive)}
+                >
+                  <ListItemText 
+                    primary={config.label} 
+                    primaryTypographyProps={{ variant: "body2", fontWeight: isActive ? 600 : 500 }}
+                  />
+                  {hasValue && (
+                    <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main', ml: 1 }} />
+                  )}
+                </ListItemButton>
+              );
+            })}
           </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenModal(false)}>Done</Button>
+
+          <Box sx={modalRightRailStyle}>
+            {activeConfig ? (
+              renderModalContent(activeConfig)
+            ) : (
+              <Typography color="text.secondary">Select a filter to configure</Typography>
+            )}
+          </Box>
+        </Box>
+
+        <DialogActions sx={{ p: 2, borderTop: '1px solid #eee', bgcolor: '#F9FAFB' }}>
+          <Button 
+            onClick={() => setFilters({})} 
+            color="inherit" 
+            sx={{ mr: 'auto', color: 'text.secondary' }}
+          >
+            Clear All
+          </Button>
+          <Button onClick={() => setOpenModal(false)} variant="contained" disableElevation>
+            Apply Filters
+          </Button>
         </DialogActions>
       </Dialog>
     </>

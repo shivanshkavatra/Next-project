@@ -2,48 +2,67 @@
 "use client";
 
 import React, { useState } from "react";
-import { Box, Tabs, Tab } from "@mui/material";
-import Filter from "../Filter/Filter"; // Import the new component
+import { Box, Tabs, Tab, Paper } from "@mui/material";
+import Filter from "../Filter/Filter";
 import { tabContainerStyle, tabStyle } from "./Dashboard.styles";
-import { FilterConfigItem } from "../types";
+import { FilterConfigItem, FilterState } from "../../types";
 
-// 1. Define the Config
-const DASHBOARD_FILTER_CONFIG: FilterConfigItem[] = [
+// --- CONFIGURATION ---
+
+// 1. TABS CONFIGURATION
+const DASHBOARD_TABS = [
+  { label: "BO Overview" },
+  { label: "SR Overview" },
+  { label: "Vendor Dashboard" },
+  { label: "Stock Overview" },
+];
+
+// 2. FILTER CONFIGURATION
+const DASHBOARD_FILTERS: FilterConfigItem[] = [
   {
     type: "Select",
     key: "region",
     label: "Region",
-    options: ["Domestic", "International"],
+    options: [
+      { label: "Domestic", value: "Domestic" },
+      { label: "International", value: "International" },
+    ],
   },
   {
     type: "Select",
     key: "city",
     label: "City",
-    options: ["Gurugram", "Delhi", "Mumbai"],
+    options: [
+      { label: "Gurugram", value: "Gurugram" },
+      { label: "Delhi", value: "Delhi" },
+      { label: "Mumbai", value: "Mumbai" },
+    ],
   },
   {
     type: "Date",
     key: "date",
-    label: "Today (01 Apr 2024)", // Default label for button
+    label: "Today (01 Apr 2024)",
+    disabled: true, 
   },
-  // Example of a 4th filter to test the Modal logic
   {
-    type: "Select",
+    type: "MultiSelect",
     key: "status",
     label: "Status",
-    options: ["Active", "Pending", "Closed"],
+    options: [
+        { label: "Active", value: "active" },
+        { label: "Inactive", value: "inactive" },
+    ]
   },
 ];
 
 export default function DashboardNav() {
   const [activeTab, setActiveTab] = useState(0);
 
-  // 2. Single State Object for all filters
-  const [filters, setFilters] = useState<Record<string, any>>({
+  const [filters, setFilters] = useState<FilterState>({
     region: "Domestic",
     city: "Gurugram",
     date: "Today (01 Apr 2024)",
-    status: "Active",
+    status: ["active"]
   });
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -51,7 +70,8 @@ export default function DashboardNav() {
   };
 
   return (
-    <Box
+    <Paper
+      elevation={0}
       sx={{
         display: "flex",
         flexWrap: "wrap",
@@ -61,29 +81,39 @@ export default function DashboardNav() {
         py: 2,
         px: 3,
         bgcolor: "white",
+        borderBottom: "1px solid #E5E7EB",
       }}
     >
-      {/* LEFT: Navigation Tabs */}
+      {/* LEFT SIDE: Flexible Tabs */}
       <Box sx={tabContainerStyle}>
         <Tabs
           value={activeTab}
           onChange={handleTabChange}
           TabIndicatorProps={{ sx: { display: "none" } }}
           sx={{ minHeight: "unset" }}
+          variant="scrollable" // Good practice for dynamic arrays to prevent breaking layout
+          scrollButtons="auto"
         >
-          <Tab label="BO Overview" sx={tabStyle} />
-          <Tab label="SR Overview" sx={tabStyle} />
-          <Tab label="Vendor Dashboard" sx={tabStyle} />
-          <Tab label="Stock Overview" sx={tabStyle} />
+          {DASHBOARD_TABS.map((tab, index) => (
+            <Tab 
+              key={index} 
+              label={tab.label} 
+              sx={tabStyle} 
+            />
+          ))}
         </Tabs>
       </Box>
 
-      {/* RIGHT: The Flexible Filter Component */}
-      <Filter
-        filterConfig={DASHBOARD_FILTER_CONFIG}
-        filters={filters}
-        setFilters={setFilters}
-      />
-    </Box>
+      {/* RIGHT SIDE: Flexible Filters */}
+      <Box sx={{ minWidth: 0 }}>
+        <Filter
+          filterConfig={DASHBOARD_FILTERS}
+          filters={filters}
+          setFilters={setFilters}
+          maxInline={3}
+          showOverflowButton={false} 
+        />
+      </Box>
+    </Paper>
   );
 }

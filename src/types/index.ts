@@ -1,5 +1,6 @@
-// components/Filter/types.ts
-export type FilterType = 'Select' | 'Date' | 'Search';
+// components/types.ts
+
+export type FilterType = 'Select' | 'MultiSelect' | 'Date' | 'DateRange' | 'Search' | 'SearchableSelect';
 
 export interface FilterOption {
   label: string;
@@ -10,8 +11,10 @@ export interface FilterConfigItem {
   type: FilterType;
   key: string;
   label: string;
-  // Options can be simple strings or object {label, value}
-  options?: (string | FilterOption)[]; 
+  placeholder?: string;
+  options?: FilterOption[];
+  // New optional prop to disable interaction
+  disabled?: boolean;
 }
 
 export interface FilterState {
