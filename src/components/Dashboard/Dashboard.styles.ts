@@ -1,4 +1,5 @@
 import { SxProps, Theme } from "@mui/material/styles";
+import { wrap } from "module";
 
 // --- Tab Styles ---
 export const tabContainerStyle: SxProps<Theme> = {
@@ -14,6 +15,7 @@ export const tabStyle: SxProps<Theme> = {
   fontSize: "0.875rem",
   color: "text.disabled",
   minHeight: "35px",
+  minWidth: "120px",
   borderRadius: 2,
   padding: "6px 16px",
   zIndex: 1,
@@ -46,33 +48,32 @@ export const dropdownStyle: SxProps<Theme> = {
   ...inputBaseStyle,
   minWidth: 140,
   height: "40px",
-  color: "#01458E", // Updated color
+  color: "#01458E",
   ".MuiSelect-select": {
     display: "flex",
     alignItems: "center",
     py: 0,
   },
-  // Ensure the icon also matches or stays primary if preferred
   "& .MuiSvgIcon-root": {
-    color: "#01458E", 
+    color: "#01458E",
   },
 };
 
 export const dateButtonStyle: SxProps<Theme> = {
   ...inputBaseStyle,
   textTransform: "none",
-  color: "#01458E", // Updated color
+  color: "#01458E",
   border: "1px solid #E5E7EB",
   height: "40px",
   px: 2,
   justifyContent: "space-between",
-  minWidth: 180, 
+  minWidth: 180,
   "&:hover": {
     borderColor: "#B0B8C4",
     bgcolor: "#FCFDFD",
   },
   "& .MuiSvgIcon-root": {
-    color: "#01458E", // Icon color matches text
+    color: "#01458E",
   },
 };
 
@@ -113,3 +114,111 @@ export const modalListItemStyle = (selected: boolean): SxProps<Theme> => ({
     bgcolor: selected ? "white" : "rgba(0,0,0,0.04)",
   },
 });
+
+// --- DASHBOARD CARD STYLES ---
+
+export const cardContainerStyle: SxProps<Theme> = {
+  height: "100%",
+  // minHeight:"fit-content",
+  display: "flex",
+  flexDirection: "column",
+  // alignItems: "center",
+  borderRadius: 3,
+  overflow: "hidden",
+  border: "1px solid #E5E7EB",
+  bgcolor: "#EEF5FF",
+};
+
+export const cardHeaderStyle: SxProps<Theme> = {
+  // bgcolor: "#EEF5FF",
+  p: 2,
+  display: "flex",
+  alignItems: "flex-end",
+  justifyContent: "space-between",
+  maxHeight: "70px",
+  pb: 1,
+  // borderRadius: 3,
+};
+
+export const iconWrapperStyle: SxProps<Theme> = {
+  width: 56, // Increased from 48
+  height: 56, // Increased from 48
+  borderRadius: "50%",
+  bgcolor: "#E8F2FF",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  color: "#0F5BF0",
+  mr: 2,
+  mb: 0.5,
+};
+
+export const tableContainerStyle: SxProps<Theme> = {
+  flexGrow: 1,
+  bgcolor: "white",
+  px: 3,
+  // minHeight: "168px",
+  borderRadius: 3,
+  overflow: "hidden",
+  display: "flex",
+  flexDirection: "column",
+  minHeight: "168px",
+  // position: "absolute",
+  // bottom: 0,
+  // left: "10px",
+  // bgcolor: "white",
+};
+
+export const tableHeaderCellStyle: SxProps<Theme> = {
+  color: "#6B7280",
+  fontWeight: 400,
+  fontSize: "0.75rem",
+  // borderBottom: "1px solid #F3F4F6",
+  // py: 0.5,
+  px: 3,
+  pb: 0,
+};
+
+export const tableBodyCellStyle: SxProps<Theme> = {
+  color: "#013365",
+  fontWeight: 400,
+  fontSize: "0.75rem",
+  borderBottom: "1px solid #F3F4F6",
+  // py: 1.5,
+  px: 3,
+};
+
+export const tableFooterCellStyle: SxProps<Theme> = {
+  color: "#013365",
+  fontWeight: 600,
+  fontSize: "0.875rem",
+  borderBottom: "none",
+  py: 2,
+  px: 3,
+  bgcolor: "white",
+};
+
+// --- Stats Grid Styles ---
+
+export const statsContainerStyle: SxProps<Theme> = {
+  display: "flex",
+  flexDirection: "row",
+  justifyContent: "space-between",
+  gap: 3,
+  mt: 3,
+  px: 3,
+  overflowX: "auto",
+  pb: 1,
+  // position: "relative",
+  flexWrap: "wrap",
+};
+
+export const statsCardWrapperStyle: SxProps<Theme> = {
+  flex: 1,
+  // gap: 3,
+  // minWidth: "300px",
+  maxHeight: "256px",
+  minWidth: "428px", // Adjusted to be closer to Figma's ~428px
+  // maxWidth: "593px",
+  width: "100%",
+};
