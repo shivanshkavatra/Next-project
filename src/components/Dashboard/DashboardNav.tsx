@@ -42,16 +42,16 @@ const DASHBOARD_FILTERS: FilterConfigItem[] = [
     type: "Date",
     key: "date",
     label: "Today (01 Apr 2024)",
-    disabled: true, 
+    disabled: true,
   },
   {
     type: "MultiSelect",
     key: "status",
     label: "Status",
     options: [
-        { label: "Active", value: "active" },
-        { label: "Inactive", value: "inactive" },
-    ]
+      { label: "Active", value: "active" },
+      { label: "Inactive", value: "inactive" },
+    ],
   },
 ];
 
@@ -61,7 +61,7 @@ export default function DashboardNav() {
   const [filters, setFilters] = useState<FilterState>({
     region: "Domestic",
     city: "Gurugram",
-    date: "Today (01 Apr 2024)"
+    date: "Today (01 Apr 2024)",
   });
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -94,12 +94,7 @@ export default function DashboardNav() {
           scrollButtons="auto"
         >
           {DASHBOARD_TABS.map((tab, index) => (
-            <Tab 
-              key={index} 
-              label={tab.label} 
-              sx={tabStyle} 
-              disableRipple
-            />
+            <Tab key={index} label={tab.label} sx={tabStyle} disableRipple />
           ))}
         </Tabs>
       </Box>
@@ -111,7 +106,8 @@ export default function DashboardNav() {
           filters={filters}
           setFilters={setFilters}
           maxInline={3}
-          showOverflowButton={false} 
+          showOverflowButton={false}
+          showNum={true}
         />
       </Box>
     </Paper>

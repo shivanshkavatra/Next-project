@@ -8,138 +8,141 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CustomizedLabel, GraphLegendIcon, GraphYAxisIcon } from "./icons";
-import { Paper, Stack, Typography } from "@mui/material";
-import { GraphData } from "../../types";
-
-export default function LineGraph({ checked, graphData, isMillions, city }: { checked: boolean, graphData: GraphData[], isMillions: boolean, city: string }) {
-    const renderCustomLegend = ({ payload }: { payload?: any }) => {
-      if (!payload) return null;
-
-      const targetName = city || "Gurgaon";
-        // console.log(payload.value);
-      const filteredPayload = payload.filter(
-        (entry: any) => entry.value === targetName
-      );
+import { GraphLegendIcon, GraphYAxisIcon } from "./icons";
+import { Stack, Typography } from "@mui/material";
+// import { GraphData } from "../../types"; // Assuming this type is flexible or you update it to Record<string, any>
+import {CITY_COLORS} from "../../constants/cityColors";
 
 
-    
-      return (
-        <div style={{ display: "flex", gap: "16px", justifyContent: "center" }}>
-          {filteredPayload.map((entry: any) => (
-            <div
-              key={entry.value}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "3px",
-              }}
-            >
-              <GraphLegendIcon />
-              <Typography
-                sx={{
-                  color: entry.color,
-                  fontWeight: 400,
-                  fontSize: "16px",
-                }}
-              >
-                {entry.value}
-              </Typography>
-            </div>
-          ))}
-        </div>
-      );
-    };
-    
-    const renderCustomYAxisLabel = (props: any) => {
-      const { viewBox } = props;
-      const { x, y, width, height } = viewBox;
-      //   console.log(viewBox);
-      return (
-        <foreignObject
-          x={x - 100}
-          y={y + height / 2 - 100}
-          width={200}
-          height={220}
-        >
+export default function LineGraph({
+  checked,
+  graphData,
+  isMillions,
+  cities = [], // Default to empty array
+}: {
+  checked: boolean;
+  graphData: any[];
+  isMillions: boolean;
+  cities: string[];
+}) {
+  
+  const renderCustomLegend = ({ payload }: { payload?: any }) => {
+    if (!payload) return null;
+
+    // Filter legend items to only show currently selected cities
+    const filteredPayload = payload.filter((entry: any) =>
+      cities.includes(entry.value)
+    );
+
+    return (
+      <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
+        {filteredPayload.map((entry: any) => (
           <div
+            key={entry.value}
             style={{
               display: "flex",
               alignItems: "center",
-              //   gap: "18px",
-              transform: "rotate(-90deg)",
-              transformOrigin: "center center",
-              //   width: "120px",
-              //   height: "120px",
-              justifyContent: "center",
-              //   backgroundColor: "red",
+              gap: "3px",
             }}
           >
-            <Stack
-              direction={"row"}
-              alignItems={"center"}
-              //   transform={"rotate(-90deg)"}
-              //   transformOrigin={"center center"}
-              gap={2}
-              //   bgcolor={"red"}
-              width={"240px"}
-              height={"240px"}
-              justifyContent={"center"}
-            >
-              <GraphYAxisIcon />
-              <Typography
-                sx={{
-                  color: "#949DA7",
-                  fontWeight: 400,
-                  fontSize: "16px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                BO Value in {isMillions ? "Millions" : "Lakh"}
-              </Typography>
-            </Stack>
-          </div>
-        </foreignObject>
-      );
-    };
-
-    const CustomTooltip = ({ active, payload, label }: any) => {
-      if (active && payload && payload.length) {
-        return (
-          <div
-            style={{
-              backgroundColor: "white",
-              border: "1px solid #ccc",
-              padding: "10px",
-              borderRadius: "4px",
-            }}
-          >
-            <p style={{ margin: 0, fontWeight: "500", fontSize: "10px" }}>
-              {label}
-            </p>
-            <p
-              style={{
-                margin: "5px 0 0 0",
-                color: "#0088FE",
-                fontSize: "11px",
-                fontWeight: "400",
+            <GraphLegendIcon color={entry.color} /> {/* You might want to colorize this icon based on entry.color */}
+            <Typography
+              sx={{
+                color: entry.color,
+                fontWeight: 400,
+                fontSize: "16px",
               }}
             >
-              {city}: {payload[0].value}{isMillions ? "M" : "Lac"}
-            </p>
+              {entry.value}
+            </Typography>
           </div>
-        );
-      }
-      return null;
-    };
+        ))}
+      </div>
+    );
+  };
 
-    // const prices = graphData.map(product => product.boValue);
+  const renderCustomYAxisLabel = (props: any) => {
+    const { viewBox } = props;
+    const { x, y, width, height } = viewBox;
+    return (
+      <foreignObject
+        x={x - 100}
+        y={y + height / 2 - 100}
+        width={200}
+        height={220}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            transform: "rotate(-90deg)",
+            transformOrigin: "center center",
+            justifyContent: "center",
+            height: "100%",
+          }}
+        >
+          <Stack
+            direction={"row"}
+            alignItems={"center"}
+            gap={2}
+            width={"240px"}
+            justifyContent={"center"}
+          >
+            <GraphYAxisIcon />
+            <Typography
+              sx={{
+                color: "#949DA7",
+                fontWeight: 400,
+                fontSize: "16px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              BO Value in {isMillions ? "Millions" : "Lakh"}
+            </Typography>
+          </Stack>
+        </div>
+      </foreignObject>
+    );
+  };
+
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div
+          style={{
+            backgroundColor: "white",
+            border: "1px solid #ccc",
+            padding: "10px",
+            borderRadius: "4px",
+            boxShadow: "0 2px 5px rgba(0,0,0,0.1)"
+          }}
+        >
+          <p style={{ margin: 0, fontWeight: "500", fontSize: "12px", marginBottom: "5px" }}>
+            {label}
+          </p>
+          {payload.map((entry: any) => (entry.name === 'Secondary' ? null : (
+            <p
+              key={entry.name}
+              style={{
+                margin: "2px 0",
+                color: entry.color,
+                fontSize: "11px",
+                fontWeight: "500",
+              }}
+            >
+              {entry.name}: {entry.value} {isMillions ? "M" : "Lac"}
+            </p>
+          )))}
+        </div>
+      );
+    }
+    return null;
+  };
 
   return (
     <Stack direction={"row"}>
       <ResponsiveContainer width="100%" height={400}>
         <LineChart
-          style={{}}
           data={graphData}
           margin={{
             top: 20,
@@ -149,60 +152,50 @@ export default function LineGraph({ checked, graphData, isMillions, city }: { ch
           }}
         >
           <CartesianGrid stroke="#aaa" strokeDasharray="5 5" />
-          <Line
-            type="monotone"
-            dataKey={`boValue`}
-            stroke="#0088FE"
-            strokeWidth={1.2}
-            name= {city || "Gurgaon"}
-          />
-
-          <XAxis dataKey="name" padding={{ left: 90, right: 90 }} />
+          <XAxis dataKey="name" padding={{ left: 50, right: 50 }} />
           <YAxis
-            // ticks={[0, 100, 200, 300, 400, 500]}
             tickLine={false}
             label={{
               content: renderCustomYAxisLabel,
             }}
-            // domain={[Math.min(...prices), Math.max(...prices)]}
-            // label={{
-            //   content: <YAxisLabel />,
-            //   position: "insideLeft",
-            // }}
           />
-          {!checked && (    
-            <>
-              <YAxis
-                yAxisId="right"
-                orientation="right"
-                // ticks={[0, 100, 200, 300, 400, 500]}
-                type="number"
-                tickLine={false}
-              />
-            </>
-          )}
+
           <Line
             type="monotone"
-            dataKey={`boValue`}
-            stroke="#0088FE"
-            strokeWidth={1.2}
-            name="Secondary Line"
+            dataKey={cities[0]} // Just showing the first city as secondary for demo
+            stroke="#82ca9d"
+            strokeWidth={2}
+            // strokeDasharray="5 5"
+            name={'Secondary'}
             yAxisId="right"
             hide={checked}
           />
-          {/* {!checked && (
-            <>
-              <Line
-                type="monotone"
-                dataKey={`boValue`}
-                stroke="#0088FE"
-                strokeWidth={1.2}
-                name="Something"
-                yAxisId="right"
-              />
-              
-            </>
-          )} */}
+
+          {/* Render a Line for each selected city */}
+          {cities.map((city) => (
+            <Line
+              key={city}
+              type="monotone"
+              dataKey={city}
+              stroke={CITY_COLORS[city]}
+              strokeWidth={2}
+              name={city}
+              dot={{ r: 4 }}
+              activeDot={{ r: 6 }}
+            />
+          ))}
+
+          {/* Secondary Axis/Line logic (controlled by 'checked' prop) */}
+          {!checked && (
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              type="number"
+              tickLine={false}
+            />
+          )}
+          {/* Example secondary line, strictly tied to 'checked' state */}
+          
 
           <Legend align="center" content={renderCustomLegend} />
           <Tooltip content={<CustomTooltip />} />
