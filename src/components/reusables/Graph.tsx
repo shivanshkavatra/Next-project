@@ -163,8 +163,8 @@ export default function LineGraph({
           <Line
             type="monotone"
             dataKey={cities[0]} // Just showing the first city as secondary for demo
-            stroke="#82ca9d"
-            strokeWidth={2}
+            stroke="#0088ffff"
+            strokeWidth={0}
             // strokeDasharray="5 5"
             name={'Secondary'}
             yAxisId="right"
