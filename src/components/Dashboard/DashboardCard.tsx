@@ -1,17 +1,15 @@
 import React from "react";
-import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import {
   cardContainerStyle,
   cardHeaderStyle,
   iconWrapperStyle,
-  tableHeaderCellStyle,
-  tableBodyCellStyle,
-  tableFooterCellStyle,
   tableContainerStyle
 } from "./Dashboard.styles";
-import { DashboardCardProps } from "../../types"; // Adjusted import to types file
+import { DashboardCardProps } from "../../types";
+import GenericTable from "../GenericTable"; 
 
 export default function DashboardCard<T>({
   title,
@@ -64,62 +62,15 @@ export default function DashboardCard<T>({
         )}
       </Box>
 
-      {/* 2. WHITE CARD BODY */}
+      {/* 2. REUSABLE TABLE SECTION */}
       <Box sx={tableContainerStyle}>
-        <TableContainer>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                {columns.map((col, index) => (
-                  <TableCell
-                    key={col.id}
-                    align={col.align || (index === 0 ? "left" : "right")} 
-                    sx={tableHeaderCellStyle}
-                  >
-                    {col.label}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {data.map((row, rowIndex) => (
-                <TableRow key={rowIndex}>
-                  {columns.map((col, colIndex) => {
-                    // Determine content: Use render function if exists, otherwise access key
-                    const content = col.render 
-                      ? col.render(row) 
-                      : (col.key ? row[col.key] : "-");
-
-                    return (
-                      <TableCell
-                        key={`${rowIndex}-${col.id}`}
-                        align={col.align || (colIndex === 0 ? "left" : "right")}
-                        sx={tableBodyCellStyle}
-                      >
-                        {content as React.ReactNode}
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              ))}
-              
-              {/* Footer Row */}
-              {footer && (
-                <TableRow>
-                  {footer.map((footerCell, idx) => (
-                    <TableCell
-                      key={idx}
-                      align={columns[idx]?.align || (idx === 0 ? "left" : "right")}
-                      sx={tableFooterCellStyle}
-                    >
-                      {footerCell}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        {/* We use the 'simple' variant for the cards */}
+        <GenericTable 
+          data={data} 
+          columns={columns} 
+          footer={footer} 
+          variant="simple" 
+        />
       </Box>
     </Box>
   );

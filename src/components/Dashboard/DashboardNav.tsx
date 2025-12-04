@@ -98,6 +98,7 @@ export default function DashboardNav() {
               key={index} 
               label={tab.label} 
               sx={tabStyle} 
+              disableRipple
             />
           ))}
         </Tabs>

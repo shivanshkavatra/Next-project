@@ -2,7 +2,7 @@ import React from "react";
 import { Box } from "@mui/material";
 import DashboardCard from "./DashboardCard";
 import { statsContainerStyle, statsCardWrapperStyle } from "./Dashboard.styles";
-import { BoxIcon, PeopleIcon } from "../icons";
+import { BoxIcon, PeopleIcon } from "../reusables/icons";
 import { TableColumn } from "../../types"; // Import the type definition
 
 // --- MOCK BACKEND DATA & CONFIG ---

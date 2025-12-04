@@ -1,3 +1,5 @@
+import BackOrderAgingSummary from '../components/Dashboard/BackOrderAgingSummary';
+import BOvP_Graph from '../components/Dashboard/BOvP_Graph';
 import DashboardNav from '../components/Dashboard/DashboardNav';
 import DashboardStats from '../components/Dashboard/Stats'; // Import the new component
 
@@ -9,6 +11,8 @@ export default function Home() {
        
        {/* The New Card Grid */}
        <DashboardStats />
+       <BackOrderAgingSummary/>
+       <BOvP_Graph/>
     </main>
   );
 }

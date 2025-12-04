@@ -1,5 +1,6 @@
-// components/types.ts
+import React from "react";
 
+// --- FILTER TYPES ---
 export type FilterType = 'Select' | 'MultiSelect' | 'Date' | 'DateRange' | 'Search' | 'SearchableSelect';
 
 export interface FilterOption {
@@ -10,10 +11,9 @@ export interface FilterOption {
 export interface FilterConfigItem {
   type: FilterType;
   key: string;
-  label: string;
+  label: string | React.ReactNode;
   placeholder?: string;
   options?: FilterOption[];
-  // New optional prop to disable interaction
   disabled?: boolean;
 }
 
@@ -21,18 +21,22 @@ export interface FilterState {
   [key: string]: any;
 }
 
-// --- NEW DASHBOARD TYPES ---
+// --- TABLE TYPES ---
+export type TableVariant = 'simple' | 'summary';
 
 export interface TableColumn<T = any> {
-  id: string;        // Unique identifier for the column
-  label: string;     // Header label
+  id: string;        
+  label: string;     
   align?: "left" | "right" | "center";
-  
-  // OPTION 1: Direct key access (e.g. 'qty')
   key?: keyof T;     
-  
-  // OPTION 2: Custom render function for complex cells (e.g. currency formatting)
   render?: (row: T) => React.ReactNode; 
+}
+
+export interface GenericTableProps<T = any> {
+  data: T[];
+  columns: TableColumn<T>[];
+  footer?: (string | number | React.ReactNode)[]; 
+  variant?: TableVariant; 
 }
 
 export interface DashboardCardProps<T = any> {
@@ -44,9 +48,12 @@ export interface DashboardCardProps<T = any> {
     isUp: boolean; 
     label: string;
   };
-  
-  // Data props
   data: T[];
   columns: TableColumn<T>[];
-  footer?: (string | number | React.ReactNode)[]; // Optional footer row
+  footer?: (string | number | React.ReactNode)[];
+}
+
+export interface GraphData {
+  name: string;
+  boValue: number;
 }

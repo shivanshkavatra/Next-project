@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
 import {
   Select,
@@ -22,6 +24,7 @@ import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 
+// UPDATED IMPORT: Pointing to local ./Dashboard.styles
 import {
   dropdownStyle,
   dateButtonStyle,
@@ -32,28 +35,33 @@ import {
   modalListItemStyle,
 } from "../Dashboard/Dashboard.styles";
 
+// UPDATED IMPORT: Pointing to local ./types
 import { FilterConfigItem, FilterState, FilterOption } from "../../types";
 
 interface FilterProps {
   filterConfig: FilterConfigItem[];
   filters: FilterState;
   setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
-  maxInline?: number; 
-  showOverflowButton?: boolean; // New Control Prop
+  maxInline?: number;
+  showOverflowButton?: boolean;
+  showNum: boolean;
 }
 
-export default function Filter({ 
-  filterConfig, 
-  filters, 
-  setFilters, 
+export default function Filter({
+  filterConfig,
+  filters,
+  setFilters,
   maxInline = 3,
-  showOverflowButton = true // Default to true
+  showOverflowButton = true,
+  showNum = true,
 }: FilterProps) {
   const [openModal, setOpenModal] = useState(false);
   const [activeModalFilterKey, setActiveModalFilterKey] = useState<string>("");
 
   const handleFilterChange = (key: string, value: any) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    // If setFilters is a dummy function (no-op), this won't do anything visible,
+    // but the component will still render correctly.
+    setFilters((prev: FilterState) => ({ ...prev, [key]: value }));
   };
 
   const visibleFilters = filterConfig.slice(0, maxInline);
@@ -74,15 +82,20 @@ export default function Filter({
             onChange={(e) => handleFilterChange(key, e.target.value)}
             displayEmpty
             size="small"
-            IconComponent={ExpandMoreIcon}
+            IconComponent={(props) => (
+              <ExpandMoreIcon {...props} fontSize="small" />
+            )}
             sx={dropdownStyle}
             renderValue={(selected) => {
-              if (!selected) return <Typography color="text.secondary">{label}</Typography>;
-              const opt = options?.find((o) => o.value === selected);
+              if (!selected)
+                return <Typography color="text.secondary">{label}</Typography>;
+              const opt = options?.find(
+                (o: FilterOption) => o.value === selected
+              );
               return opt ? opt.label : selected;
             }}
           >
-            {options?.map((opt) => (
+            {options?.map((opt: FilterOption) => (
               <MenuItem key={opt.value} value={opt.value}>
                 {opt.label}
               </MenuItem>
@@ -92,19 +105,17 @@ export default function Filter({
 
       case "Date":
         return (
-           <Button
+          <Button
             key={key}
-            // 1. Removed `disabled={disabled}` to prevent gray color
             variant="outlined"
             endIcon={<CalendarTodayIcon fontSize="small" />}
             sx={{
               ...dateButtonStyle,
-              // 2. Apply pointer-events: none to make it unclickable without changing color
-              ...(disabled && { pointerEvents: "none", cursor: "default" }) 
+              ...(disabled && { pointerEvents: "none", cursor: "default" }),
             }}
-            onClick={() => { 
+            onClick={() => {
               if (!disabled) {
-                /* Open Picker logic */ 
+                /* Open Picker logic */
               }
             }}
           >
@@ -123,22 +134,33 @@ export default function Filter({
             getOptionLabel={(option) => option.label}
             value={
               type === "MultiSelect"
-                ? (options?.filter((o) => (value || []).includes(o.value)) || [])
-                : (options?.find((o) => o.value === value) || null)
+                ? options?.filter((o: FilterOption) =>
+                    (value || []).includes(o.value)
+                  ) || []
+                : options?.find((o: FilterOption) => o.value === value) || null
             }
             onChange={(_, newValue: any) => {
               if (type === "MultiSelect") {
-                handleFilterChange(key, newValue.map((v: FilterOption) => v.value));
+                handleFilterChange(
+                  key,
+                  newValue.map((v: FilterOption) => v.value)
+                );
               } else {
                 handleFilterChange(key, newValue ? newValue.value : "");
               }
             }}
-            popupIcon={<ExpandMoreIcon />}
+            popupIcon={<ExpandMoreIcon fontSize="small" />}
             size="small"
             limitTags={1}
             sx={{ minWidth: 160, ...inputBaseStyle }}
             renderInput={(params) => (
-              <TextField {...params} placeholder={label} variant="outlined" />
+              <TextField
+                {...params}
+                placeholder={
+                  placeholder || (typeof label === "string" ? label : undefined)
+                }
+                variant="outlined"
+              />
             )}
           />
         );
@@ -148,12 +170,19 @@ export default function Filter({
           <TextField
             key={key}
             disabled={disabled}
-            placeholder={placeholder || label}
+            placeholder={
+              placeholder || (typeof label === "string" ? label : undefined)
+            }
             value={value || ""}
             onChange={(e) => handleFilterChange(key, e.target.value)}
             size="small"
             InputProps={{
-              startAdornment: <SearchIcon fontSize="small" sx={{ mr: 1, color: "text.disabled" }} />,
+              startAdornment: (
+                <SearchIcon
+                  fontSize="small"
+                  sx={{ mr: 1, color: "text.disabled" }}
+                />
+              ),
             }}
             sx={{ ...inputBaseStyle, minWidth: 200 }}
           />
@@ -169,16 +198,24 @@ export default function Filter({
     const { key, type, options, label, disabled } = config;
     const value = filters[key];
 
-    if (type === "Select" || type === "MultiSelect" || type === "SearchableSelect") {
+    if (
+      type === "Select" ||
+      type === "MultiSelect" ||
+      type === "SearchableSelect"
+    ) {
       return (
         <Stack spacing={1}>
-          <Typography variant="subtitle2" sx={{ mb: 1, color: "text.secondary" }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ mb: 1, color: "text.secondary" }}
+          >
             Select {label}
           </Typography>
-          {options?.map((opt) => {
-            const isSelected = type === "MultiSelect" 
-              ? (value || []).includes(opt.value)
-              : value === opt.value;
+          {options?.map((opt: FilterOption) => {
+            const isSelected =
+              type === "MultiSelect"
+                ? (value || []).includes(opt.value)
+                : value === opt.value;
 
             return (
               <FormControlLabel
@@ -191,7 +228,10 @@ export default function Filter({
                       if (type === "MultiSelect") {
                         const currentArr = value || [];
                         if (isSelected) {
-                          handleFilterChange(key, currentArr.filter((v: any) => v !== opt.value));
+                          handleFilterChange(
+                            key,
+                            currentArr.filter((v: any) => v !== opt.value)
+                          );
                         } else {
                           handleFilterChange(key, [...currentArr, opt.value]);
                         }
@@ -208,20 +248,20 @@ export default function Filter({
         </Stack>
       );
     }
-    
+
     if (type === "Date") {
-        return (
-             <TextField
-              label={label}
-              disabled={disabled}
-              type="date"
-              size="small"
-              InputLabelProps={{ shrink: true }}
-              value={value || ""}
-              onChange={(e) => handleFilterChange(key, e.target.value)}
-              fullWidth
-            />
-        )
+      return (
+        <TextField
+          label={label}
+          disabled={disabled}
+          type="date"
+          size="small"
+          InputLabelProps={{ shrink: true }}
+          value={value || ""}
+          onChange={(e) => handleFilterChange(key, e.target.value)}
+          fullWidth
+        />
+      );
     }
 
     return null;
@@ -229,10 +269,9 @@ export default function Filter({
 
   useEffect(() => {
     if (openModal && !activeModalFilterKey) {
-      const defaultKey = hiddenFilters.length > 0 
-        ? hiddenFilters[0].key 
-        : filterConfig[0]?.key;
-      
+      const defaultKey =
+        hiddenFilters.length > 0 ? hiddenFilters[0].key : filterConfig[0]?.key;
+
       if (defaultKey) setActiveModalFilterKey(defaultKey);
     }
   }, [openModal, activeModalFilterKey, filterConfig, hiddenFilters]);
@@ -249,11 +288,11 @@ export default function Filter({
         {showOverflowButton && hiddenFilters.length > 0 && (
           <Button
             variant="outlined"
-            endIcon={<ExpandMoreIcon fontSize="small" />} 
+            endIcon={<ExpandMoreIcon fontSize="small" />}
             onClick={() => setOpenModal(true)}
-            sx={{ ...dateButtonStyle, minWidth: "auto", px: 2 }} 
+            sx={{ ...dateButtonStyle, minWidth: "auto", px: 2 }}
           >
-            Filter ({hiddenFilters.length})
+            Filters {showNum ? `(${hiddenFilters.length})` : ""}
           </Button>
         )}
       </Stack>
@@ -265,8 +304,18 @@ export default function Filter({
         fullWidth
         PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
       >
-        <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", p: 2, borderBottom: '1px solid #eee' }}>
-          <Typography variant="h6" fontWeight={600}>All Filters</Typography>
+        <DialogTitle
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            p: 2,
+            borderBottom: "1px solid #eee",
+          }}
+        >
+          <Typography variant="h6" fontWeight={600}>
+            All Filters
+          </Typography>
           <IconButton onClick={() => setOpenModal(false)} size="small">
             <CloseIcon />
           </IconButton>
@@ -276,8 +325,8 @@ export default function Filter({
           <Box sx={modalLeftRailStyle}>
             {filterConfig.map((config) => {
               const isActive = activeModalFilterKey === config.key;
-              const hasValue = Array.isArray(filters[config.key]) 
-                ? filters[config.key].length > 0 
+              const hasValue = Array.isArray(filters[config.key])
+                ? filters[config.key].length > 0
                 : !!filters[config.key];
 
               return (
@@ -288,12 +337,23 @@ export default function Filter({
                   onClick={() => setActiveModalFilterKey(config.key)}
                   sx={modalListItemStyle(isActive)}
                 >
-                  <ListItemText 
-                    primary={config.label} 
-                    primaryTypographyProps={{ variant: "body2", fontWeight: isActive ? 600 : 500 }}
+                  <ListItemText
+                    primary={config.label}
+                    primaryTypographyProps={{
+                      variant: "body2",
+                      fontWeight: isActive ? 600 : 500,
+                    }}
                   />
                   {hasValue && (
-                    <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main', ml: 1 }} />
+                    <Box
+                      sx={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: "50%",
+                        bgcolor: "primary.main",
+                        ml: 1,
+                      }}
+                    />
                   )}
                 </ListItemButton>
               );
@@ -304,20 +364,28 @@ export default function Filter({
             {activeConfig ? (
               renderModalContent(activeConfig)
             ) : (
-              <Typography color="text.secondary">Select a filter to configure</Typography>
+              <Typography color="text.secondary">
+                Select a filter to configure
+              </Typography>
             )}
           </Box>
         </Box>
 
-        <DialogActions sx={{ p: 2, borderTop: '1px solid #eee', bgcolor: '#F9FAFB' }}>
-          <Button 
-            onClick={() => setFilters({})} 
-            color="inherit" 
-            sx={{ mr: 'auto', color: 'text.secondary' }}
+        <DialogActions
+          sx={{ p: 2, borderTop: "1px solid #eee", bgcolor: "#F9FAFB" }}
+        >
+          <Button
+            onClick={() => setFilters({})}
+            color="inherit"
+            sx={{ mr: "auto", color: "text.secondary" }}
           >
             Clear All
           </Button>
-          <Button onClick={() => setOpenModal(false)} variant="contained" disableElevation>
+          <Button
+            onClick={() => setOpenModal(false)}
+            variant="contained"
+            disableElevation
+          >
             Apply Filters
           </Button>
         </DialogActions>
