@@ -53,12 +53,23 @@ const summaryColumns: TableColumn<AgingData>[] = [
 // --- FILTER CONFIGURATION ---
 const SUMMARY_FILTERS: FilterConfigItem[] = [
   {
-    type: "Select",
-    key: "currency",
-    label: "Currency",
+    type: "RadioSelect",
+    key: "kpi",
+    label: "Select KPI",
     options: [
-      { label: "BO In Lakhs", value: "Lakhs" },
-      { label: "BO In Millions", value: "Millions" },
+      { 
+        label: "BO Value", 
+        value: "BO Value",
+        // @ts-ignore: assuming type extension for demo
+        subOptions: [
+          { label: "Lakh", value: "Lakh" },
+          { label: "Million", value: "Million" },
+          { label: "Crore", value: "Crore" },
+        ]
+      },
+      { label: "BO Percentage", value: "BO Percentage" },
+      { label: "No. Of Total Items", value: "No. Of Total Items" },
+      { label: "BO Quantity", value: "BO Quantity" },
     ],
   },
   {
@@ -76,8 +87,8 @@ export default function BackOrderAgingSummary() {
   
   // Stateless implementation: explicitly typed variable instead of 'as' cast
   const [filters, setFilters] = useState<FilterState>({
-    currency: "Lakhs",
-    // customFilter: "filter1"
+    kpi : "Lakh",
+    customFilter: "filter1"
   });
 
 //   const setFilters: React.Dispatch<React.SetStateAction<FilterState>> = () => {};

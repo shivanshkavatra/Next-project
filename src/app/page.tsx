@@ -1,4 +1,4 @@
-import BackOrderAgingSummary from '../components/Dashboard/BackOrderAgingSummary';
+import BackOrderAgingSummary from '../components/Dashboard/BOAgingSummary';
 import BOvP_Graph from '../components/Dashboard/BOvP_Graph';
 import DashboardNav from '../components/Dashboard/DashboardNav';
 import DashboardStats from '../components/Dashboard/Stats'; // Import the new component

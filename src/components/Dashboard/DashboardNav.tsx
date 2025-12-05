@@ -20,16 +20,18 @@ const DASHBOARD_TABS = [
 // 2. FILTER CONFIGURATION
 const DASHBOARD_FILTERS: FilterConfigItem[] = [
   {
-    type: "Select",
-    key: "region",
-    label: "Region",
+    type: "RadioSelect",
+    key: "orderType",
+    label: "Order Type",
     options: [
+      { label: "All", value: "All" },
+      { label: "Export", value: "Export" },
       { label: "Domestic", value: "Domestic" },
-      { label: "International", value: "International" },
+      { label: "TKML", value: "TKML" },
     ],
   },
   {
-    type: "Select",
+    type: "RadioSelect",
     key: "city",
     label: "City",
     options: [
@@ -59,7 +61,7 @@ export default function DashboardNav() {
   const [activeTab, setActiveTab] = useState(0);
 
   const [filters, setFilters] = useState<FilterState>({
-    region: "Domestic",
+    orderType: "Domestic",
     city: "Gurugram",
     date: "Today (01 Apr 2024)",
   });

@@ -75,3 +75,6 @@ export default function DashboardCard<T>({
     </Box>
   );
 }
+
+
+//   page -> views -> dashboard -> components -> dashboardCard

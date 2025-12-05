@@ -1,7 +1,7 @@
 import React from "react";
 
 // --- FILTER TYPES ---
-export type FilterType = 'Select' | 'MultiSelect' | 'Date' | 'DateRange' | 'Search' | 'SearchableSelect';
+export type FilterType = 'Select' | 'MultiSelect' | 'Date' | 'DateRange' | 'Search' | 'SearchableSelect' | 'RadioSelect';
 
 export interface FilterOption {
   label: string;

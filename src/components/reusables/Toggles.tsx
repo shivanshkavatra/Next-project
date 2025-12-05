@@ -28,13 +28,12 @@ export default function CustomToggleSegment({ city, value = "90 Lac" }: CustomTo
       aria-label={`${city} Segment`}
       sx={{
         borderRadius: '25px',
-        height: '32px', // Enforce a consistent height
         border: `1px solid ${color}`,
         backgroundColor: 'white',
         
         '& .MuiToggleButton-root': {
           border: 'none',
-          padding: '0px 12px',
+          padding: '3px 7px',
           fontWeight: 500,
           fontSize: '12px',
           textTransform: 'none',

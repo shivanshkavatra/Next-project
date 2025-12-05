@@ -18,6 +18,8 @@ import {
   ListItemText,
   Autocomplete,
   IconButton,
+  ListSubheader,
+  Radio,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
@@ -33,6 +35,11 @@ import {
   modalLeftRailStyle,
   modalRightRailStyle,
   modalListItemStyle,
+  radioSelectMenuStyle,
+  radioSelectMenuItemStyle,
+  radioSelectHeaderStyle,
+  nestedPillContainerStyle,
+  pillButtonStyle,
 } from "../Dashboard/Dashboard.styles";
 
 // UPDATED IMPORT: Pointing to local ./types
@@ -58,6 +65,9 @@ export default function Filter({
   const [openModal, setOpenModal] = useState(false);
   const [activeModalFilterKey, setActiveModalFilterKey] = useState<string>("");
 
+  const [openDropdownKey, setOpenDropdownKey] = useState<string | null>(null);
+  const [shouldKeepOpen, setShouldKeepOpen] = useState(false);
+
   const handleFilterChange = (key: string, value: any) => {
     // If setFilters is a dummy function (no-op), this won't do anything visible,
     // but the component will still render correctly.
@@ -67,10 +77,49 @@ export default function Filter({
   const visibleFilters = filterConfig.slice(0, maxInline);
   const hiddenFilters = filterConfig.slice(maxInline);
 
+  // Helper to find label for complex nested radio select
+  const getRadioSelectLabel = (
+    value: string,
+    options: FilterOption[] = [],
+    label: React.ReactNode
+  ): string => {
+    // Convert label to string if it's not already
+    const labelStr = typeof label === "string" ? label : String(label || "");
+
+    if (!value) return labelStr;
+
+    // 1. Check top-level options
+    const directMatch = options.find((o) => o.value === value);
+    if (directMatch) return directMatch.label;
+
+    // 2. Check nested options (subOptions)
+    for (const opt of options) {
+      if ((opt as any).subOptions) {
+        const subMatch = (opt as any).subOptions.find(
+          (sub: FilterOption) => sub.value === value
+        );
+        if (subMatch) {
+          // Return "BO in {child label}" for child options
+          return `BO in ${subMatch.label}`;
+        }
+      }
+    }
+
+    return value;
+  };
+
   // --- Renderers for the TOP BAR (Inline) ---
   const renderInlineInput = (config: FilterConfigItem) => {
     const { key, type, options, label, placeholder, disabled } = config;
     const value = filters[key];
+
+    const handleClose = () => {
+      setOpenDropdownKey(null);
+    };
+
+    const handleOpen = () => {
+      if (!disabled) setOpenDropdownKey(key);
+    };
 
     switch (type) {
       case "Select":
@@ -79,7 +128,13 @@ export default function Filter({
             key={key}
             disabled={disabled}
             value={value || ""}
-            onChange={(e) => handleFilterChange(key, e.target.value)}
+            open={openDropdownKey === key}
+            onOpen={handleOpen}
+            onClose={handleClose}
+            onChange={(e) => {
+              handleFilterChange(key, e.target.value);
+              handleClose(); // Explicitly close on change
+            }}
             displayEmpty
             size="small"
             IconComponent={(props) => (
@@ -100,6 +155,159 @@ export default function Filter({
                 {opt.label}
               </MenuItem>
             ))}
+          </Select>
+        );
+
+      case "RadioSelect": // New Case for the Order Type style filter
+        return (
+          <Select
+            key={key}
+            disabled={disabled}
+            value={value || ""}
+            open={openDropdownKey === key}
+            onOpen={handleOpen}
+            onClose={() => {
+              // Prevent closing if we want to keep it open for child selection
+              if (shouldKeepOpen) {
+                setShouldKeepOpen(false);
+                return;
+              }
+              handleClose();
+            }}
+            onChange={(e) => {
+              const selectedValue = e.target.value;
+
+              // Check if the selected value is a parent with subOptions
+              const selectedOption = options?.find(
+                (o: FilterOption) => o.value === selectedValue
+              );
+              const hasSubOptions =
+                selectedOption &&
+                (selectedOption as any).subOptions &&
+                (selectedOption as any).subOptions.length > 0;
+
+              if (hasSubOptions) {
+                // If parent has children, select the first child and keep dropdown open
+                const firstChildValue = (selectedOption as any).subOptions[0]
+                  .value;
+                handleFilterChange(key, firstChildValue);
+
+                // Set flag to prevent closing
+                setShouldKeepOpen(true);
+
+                // Force reopen after a tiny delay to ensure it stays open
+                setTimeout(() => {
+                  setOpenDropdownKey(key);
+                }, 0);
+              } else {
+                // Direct selection (child or parent without children)
+                handleFilterChange(key, selectedValue);
+                handleClose(); // Close on direct selection
+              }
+            }}
+            displayEmpty
+            size="small"
+            IconComponent={(props) => (
+              <ExpandMoreIcon {...props} fontSize="small" />
+            )}
+            sx={{
+              ...dropdownStyle,
+              "& .MuiSelect-select": {
+                // Ensure the trigger text looks standard
+                display: "flex",
+                alignItems: "center",
+              },
+            }}
+            // Adjust placement to be "on top of that select"
+            MenuProps={{
+              anchorOrigin: {
+                vertical: -1,
+                horizontal: "right",
+              },
+              transformOrigin: {
+                vertical: "top",
+                horizontal: "right",
+              },
+              PaperProps: {
+                // sx: radioSelectMenuStyle,
+                sx: {
+                  ...radioSelectMenuStyle,
+                  marginBottom: "8px",
+                },
+              },
+            }}
+            // renderValue={(selected) => {
+            //   if (!selected) return label;
+            //   const opt = options?.find(
+            //     (o: FilterOption) => o.value === selected
+            //   );
+            //   return opt ? opt.label : selected;
+            // }}
+            renderValue={(selected) =>
+              getRadioSelectLabel(selected as string, options, label)
+            }
+          >
+            {/* Header inside the dropdown */}
+            <ListSubheader disableSticky sx={radioSelectHeaderStyle}>
+              {label}
+            </ListSubheader>
+
+            {options?.map((opt: FilterOption) => {
+              const subOptions = (opt as any).subOptions as FilterOption[];
+              // Determine if this parent is "active".
+              // It is active if its own value is selected OR if one of its children is selected.
+              const isParentSelected =
+                value === opt.value ||
+                subOptions?.some((sub) => sub.value === value);
+
+              return (
+                <MenuItem
+                  key={opt.value}
+                  value={opt.value}
+                  disableRipple
+                  sx={{
+                    ...radioSelectMenuItemStyle,
+                    flexDirection: "column", // Allow stacking of label and sub-options
+                    alignItems: "stretch",
+                    whiteSpace: "normal", // Allow wrapping if needed
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      width: "100%",
+                    }}
+                  >
+                    <Radio
+                      checked={!!isParentSelected}
+                      size="small"
+                      sx={{ p: 0, mr: 1.5, mt: "2px" }} // Align with text top
+                    />
+                    <ListItemText primary={opt.label} />
+                  </Box>
+
+                  {/* Render Sub Options (Pills) if Parent is Selected */}
+                  {subOptions && subOptions.length > 0 && (
+                    <Box sx={nestedPillContainerStyle}>
+                      {subOptions.map((sub) => (
+                        <Button
+                          key={sub.value}
+                          sx={pillButtonStyle(value === sub.value)}
+                          onClick={(e) => {
+                            e.stopPropagation(); // Prevent bubbling to parent MenuItem
+                            handleFilterChange(key, sub.value);
+                            handleClose();
+                          }}
+                        >
+                          {sub.label}
+                        </Button>
+                      ))}
+                    </Box>
+                  )}
+                </MenuItem>
+              );
+            })}
           </Select>
         );
 
