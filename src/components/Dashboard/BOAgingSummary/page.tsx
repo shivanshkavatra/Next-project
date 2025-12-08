@@ -16,23 +16,21 @@ export default function BackOrderAgingSummary() {
   
   // Stateless implementation: explicitly typed variable instead of 'as' cast
   const [filters, setFilters] = useState<FilterState>({
-    kpi : "Lakh",
-    customFilter: "filter1"
+    kpi: "Lakh",
+    suppliers: [],
+    buyer: [],
   });
 
-//   const setFilters: React.Dispatch<React.SetStateAction<FilterState>> = () => {};
-
-  // Custom renderers for specific blue text style
-  const enrichedColumns = summaryColumns.map(col => {
-    if (col.id === 'label' || col.id === 'total') {
+  const enrichedColumns = summaryColumns.map((col) => {
+    if (col.id === "label" || col.id === "total") {
       return {
         ...col,
         render: (row: AgingData) => (
           <Typography color="#01458E" fontSize="0.875rem" fontWeight={400}>
-            {col.id === 'label' ? row.label : row.total}
+            {col.id === "label" ? row.label : row.total}
           </Typography>
-        )
-      }
+        ),
+      };
     }
     return col;
   });
