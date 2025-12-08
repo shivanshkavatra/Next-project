@@ -8,11 +8,15 @@ export type FilterType =
   | "DateRange"
   | "Search"
   | "SearchableSelect"
-  | "RadioSelect";
+  | "RadioSelect"
+  | "IconSelect";
 
 export interface FilterOption {
-  label: string;
+  label: string | React.ReactNode;
   value: string | number;
+  subtitle?: string;
+  icon?: React.ReactNode;
+  subOptions?: FilterOption[];
 }
 
 export interface FilterConfigItem {
@@ -75,20 +79,9 @@ export interface AgingData {
   total: string;
 }
 
-
-// 1. Define the shape of your data
 export interface OrderStats {
   label: string;
   value: string;
   count: number;
   qty: number;
-}
-
-export interface FilterProps {
-  filterConfig: FilterConfigItem[];
-  filters: FilterState;
-  setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
-  maxInline?: number;
-  showOverflowButton?: boolean;
-  showNum: boolean;
 }
