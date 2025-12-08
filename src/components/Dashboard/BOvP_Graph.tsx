@@ -10,11 +10,11 @@ import TimelineIcon from "@mui/icons-material/Timeline";
 import { DATA } from "../../constants/graphData";
 import Filter from "../Filter/Filter";
 import Graph from "../reusables/Graph";
-import Toggle from "../reusables/Toggles";
+import Toggle from "../ui/Toggles";
 import { FilterState, FilterConfigItem } from "../../types";
 import { bovpGraphContainerStyle } from "./Dashboard.styles";
-import CustomizedSwitches from "../reusables/Switch";
-import { GraphIcon, ImportIcon } from "../reusables/icons";
+import CustomizedSwitches from "../ui/Switch";
+import { GraphIcon, ImportIcon } from "../ui/icons";
 
 // // --- Inlined Styles ---
 // const bovpGraphContainerStyle = {

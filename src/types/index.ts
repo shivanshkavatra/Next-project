@@ -1,7 +1,14 @@
 import React from "react";
 
 // --- FILTER TYPES ---
-export type FilterType = 'Select' | 'MultiSelect' | 'Date' | 'DateRange' | 'Search' | 'SearchableSelect' | 'RadioSelect';
+export type FilterType =
+  | "Select"
+  | "MultiSelect"
+  | "Date"
+  | "DateRange"
+  | "Search"
+  | "SearchableSelect"
+  | "RadioSelect";
 
 export interface FilterOption {
   label: string;
@@ -22,21 +29,21 @@ export interface FilterState {
 }
 
 // --- TABLE TYPES ---
-export type TableVariant = 'simple' | 'summary';
+export type TableVariant = "simple" | "summary";
 
 export interface TableColumn<T = any> {
-  id: string;        
-  label: string;     
+  id: string;
+  label: string;
   align?: "left" | "right" | "center";
-  key?: keyof T;     
-  render?: (row: T) => React.ReactNode; 
+  key?: keyof T;
+  render?: (row: T) => React.ReactNode;
 }
 
 export interface GenericTableProps<T = any> {
   data: T[];
   columns: TableColumn<T>[];
-  footer?: (string | number | React.ReactNode)[]; 
-  variant?: TableVariant; 
+  footer?: (string | number | React.ReactNode)[];
+  variant?: TableVariant;
 }
 
 export interface DashboardCardProps<T = any> {
@@ -45,7 +52,7 @@ export interface DashboardCardProps<T = any> {
   mainValue: string | number;
   trend?: {
     value: number | string;
-    isUp: boolean; 
+    isUp: boolean;
     label: string;
   };
   data: T[];
@@ -56,4 +63,32 @@ export interface DashboardCardProps<T = any> {
 export interface GraphData {
   name: string;
   boValue: number;
+}
+
+export interface AgingData {
+  label: string;
+  days0_7: string;
+  days8_15: string;
+  days16_30: string;
+  days30_45: string;
+  daysOver45: string;
+  total: string;
+}
+
+
+// 1. Define the shape of your data
+export interface OrderStats {
+  label: string;
+  value: string;
+  count: number;
+  qty: number;
+}
+
+export interface FilterProps {
+  filterConfig: FilterConfigItem[];
+  filters: FilterState;
+  setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
+  maxInline?: number;
+  showOverflowButton?: boolean;
+  showNum: boolean;
 }

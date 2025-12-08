@@ -1,0 +1,71 @@
+// components/DashboardNav.tsx
+"use client";
+
+import React, { useState } from "react";
+import { Box, Tabs, Tab, Paper } from "@mui/material";
+import Filter from "../../Filter/Filter";
+import { tabContainerStyle, tabStyle } from "../Dashboard.styles";
+import { FilterConfigItem, FilterState } from "../../../types";
+
+// --- CONFIGURATION ---
+import { DASHBOARD_TABS } from "./constants";
+import { DASHBOARD_FILTERS } from "./constants";
+
+export default function DashboardNav() {
+  const [activeTab, setActiveTab] = useState(0);
+
+  const [filters, setFilters] = useState<FilterState>({
+    orderType: "Domestic",
+    city: "Gurugram",
+    date: "Today (01 Apr 2024)",
+  });
+
+  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+    setActiveTab(newValue);
+  };
+
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 2,
+        justifyContent: "space-between",
+        alignItems: "center",
+        py: 2,
+        px: 3,
+        bgcolor: "white",
+        borderBottom: "1px solid #E5E7EB",
+      }}
+    >
+      {/* LEFT SIDE: Flexible Tabs */}
+      <Box sx={tabContainerStyle}>
+        <Tabs
+          value={activeTab}
+          onChange={handleTabChange}
+          TabIndicatorProps={{ sx: { display: "none" } }}
+          sx={{ minHeight: "unset" }}
+          variant="scrollable" // Good practice for dynamic arrays to prevent breaking layout
+          scrollButtons="auto"
+        >
+          {DASHBOARD_TABS.map((tab, index) => (
+            <Tab key={index} label={tab.label} sx={tabStyle} disableRipple />
+          ))}
+        </Tabs>
+      </Box>
+
+      {/* RIGHT SIDE: Flexible Filters */}
+      <Box sx={{ minWidth: 0 }}>
+        <Filter
+          filterConfig={DASHBOARD_FILTERS}
+          filters={filters}
+          setFilters={setFilters}
+          maxInline={3}
+          showOverflowButton={false}
+          showNum={true}
+        />
+      </Box>
+    </Paper>
+  );
+}

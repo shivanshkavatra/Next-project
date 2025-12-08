@@ -43,16 +43,7 @@ import {
 } from "../Dashboard/Dashboard.styles";
 
 // UPDATED IMPORT: Pointing to local ./types
-import { FilterConfigItem, FilterState, FilterOption } from "../../types";
-
-interface FilterProps {
-  filterConfig: FilterConfigItem[];
-  filters: FilterState;
-  setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
-  maxInline?: number;
-  showOverflowButton?: boolean;
-  showNum: boolean;
-}
+import { FilterConfigItem, FilterState, FilterOption, FilterProps } from "../../types";
 
 export default function Filter({
   filterConfig,

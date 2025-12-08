@@ -17,7 +17,7 @@ import {
 import { Stack, Typography, Box } from "@mui/material";
 // Using standard MUI icon as fallback for missing custom icon
 import ShowChartIcon from "@mui/icons-material/ShowChart";
-import { GraphIcon, GraphLegendIcon, GraphYAxisIcon } from "./icons";
+import { GraphIcon, GraphLegendIcon, GraphYAxisIcon } from "../ui/icons";
 
 // --- Constants (Inlined to prevent import errors) ---
 const CITY_COLORS: Record<string, string> = {
