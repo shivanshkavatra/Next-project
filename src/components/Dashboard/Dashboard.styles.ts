@@ -6,6 +6,7 @@ export const tabContainerStyle: SxProps<Theme> = {
   p: 0.5,
   borderRadius: 2.5,
   minHeight: "unset",
+  // paddingTop: 20px,
 };
 
 export const tabStyle: SxProps<Theme> = {
@@ -150,7 +151,7 @@ export const dateButtonStyle: SxProps<Theme> = {
 // --- Modal Styles ---
 export const modalContentStyle: SxProps<Theme> = {
   display: "flex",
-  height: "400px",
+  height: "350px",
   p: 0,
   overflow: "hidden",
 };
@@ -165,9 +166,10 @@ export const modalLeftRailStyle: SxProps<Theme> = {
 
 export const modalRightRailStyle: SxProps<Theme> = {
   width: "65%",
-  p: 3,
-  overflowY: "auto",
   bgcolor: "white",
+  display: "flex",
+  flexDirection: "column",
+  overflow: "hidden",
 };
 
 export const modalListItemStyle = (selected: boolean): SxProps<Theme> => ({
@@ -188,13 +190,16 @@ export const modalListItemStyle = (selected: boolean): SxProps<Theme> => ({
 // --- DASHBOARD CARD STYLES ---
 
 export const cardContainerStyle: SxProps<Theme> = {
-  height: "100%",
+  // height: "100%",
   display: "flex",
   flexDirection: "column",
   borderRadius: 3,
-  overflow: "hidden",
+  // overflow: "hidden",
   border: "1px solid #E5E7EB",
   bgcolor: "#EEF5FF",
+  // p: 2,
+  mt: "80px",
+  // minHeight: "1000px"
 };
 
 export const cardHeaderStyle: SxProps<Theme> = {
@@ -202,7 +207,7 @@ export const cardHeaderStyle: SxProps<Theme> = {
   display: "flex",
   alignItems: "flex-end",
   justifyContent: "space-between",
-  maxHeight: "70px",
+  // maxHeight: "70px",
   pb: 1,
 };
 
@@ -237,6 +242,7 @@ export const statsContainerStyle: SxProps<Theme> = {
   flexDirection: "row",
   justifyContent: "space-between",
   gap: 3,
+  rowGap: 1,
   mt: 3,
   px: 3,
   overflowX: "auto",
@@ -246,7 +252,7 @@ export const statsContainerStyle: SxProps<Theme> = {
 
 export const statsCardWrapperStyle: SxProps<Theme> = {
   flex: 1,
-  maxHeight: "256px",
+  // maxHeight: "256px", // Removed to prevent cropping with fixed navbar
   minWidth: "428px",
   width: "100%",
 };
