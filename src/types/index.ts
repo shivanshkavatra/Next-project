@@ -94,4 +94,6 @@ export interface FilterProps {
   maxInline?: number;
   showOverflowButton?: boolean;
   showNum: boolean;
+  maxSelection?: number;
+  topN?: number;
 }

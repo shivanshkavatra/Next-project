@@ -59,6 +59,8 @@ export default function BackOrderAgingSummary() {
               maxInline={1}
               // showOverflowButton={false}
               showNum
+              maxSelection={10}
+              topN={10}
             />
 
             <Button 

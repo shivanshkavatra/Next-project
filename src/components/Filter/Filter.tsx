@@ -20,6 +20,9 @@ import {
   IconButton,
   ListSubheader,
   Radio,
+  InputAdornment,
+  Switch,
+  Popover,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
@@ -52,6 +55,7 @@ import {
 
 // UPDATED IMPORT: DateFilterPopover
 import DateFilterPopover from "./DateFilterPopover";
+import { FilterIcon } from "../ui/icons";
 
 export default function Filter({
   filterConfig,
@@ -60,9 +64,15 @@ export default function Filter({
   maxInline = 3,
   showOverflowButton = true,
   showNum = true,
+  maxSelection = 10,
+  topN = 10,
 }: FilterProps) {
   const [openModal, setOpenModal] = useState(false);
   const [activeModalFilterKey, setActiveModalFilterKey] = useState<string>("");
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showTopN, setShowTopN] = useState(false);
 
   const [openDropdownKey, setOpenDropdownKey] = useState<string | null>(null);
   const [shouldKeepOpen, setShouldKeepOpen] = useState(false);
@@ -77,7 +87,8 @@ export default function Filter({
     setFilters((prev: FilterState) => ({ ...prev, [key]: value }));
   };
 
-  const visibleFilters = filterConfig.slice(0, maxInline);
+  // Separate inline vs. hidden filters
+  const inlineFilters = filterConfig.slice(0, maxInline);
   const hiddenFilters = filterConfig.slice(maxInline);
 
   // Helper to find label for complex nested radio select
@@ -417,203 +428,386 @@ export default function Filter({
     }
   };
 
-  // --- Renderers for the MODAL ---
-  const renderModalContent = (config: FilterConfigItem) => {
-    const { key, type, options, label, disabled } = config;
-    const value = filters[key];
+  const handleMultiSelectChange = (key: string, optionValue: string) => {
+    setFilters((prev) => {
+      const current = prev[key] as string[];
+      const isSelected = current.includes(optionValue);
+      let updated: string[];
 
-    if (
-      type === "Select" ||
-      type === "MultiSelect" ||
-      type === "SearchableSelect"
-    ) {
-      return (
-        <Stack spacing={1}>
-          <Typography
-            variant="subtitle2"
-            sx={{ mb: 1, color: "text.secondary" }}
-          >
-            Select {label}
-          </Typography>
-          {options?.map((opt: FilterOption) => {
-            const isSelected =
-              type === "MultiSelect"
-                ? (value || []).includes(opt.value)
-                : value === opt.value;
+      if (isSelected) {
+        updated = current.filter((v) => v !== optionValue);
+      } else {
+        if (current.length >= maxSelection) {
+          return prev;
+        }
+        updated = [...current, optionValue];
+      }
 
-            return (
-              <FormControlLabel
-                key={opt.value}
-                disabled={disabled}
-                control={
-                  <Checkbox
-                    checked={isSelected}
-                    onChange={() => {
-                      if (type === "MultiSelect") {
-                        const currentArr = value || [];
-                        if (isSelected) {
-                          handleFilterChange(
-                            key,
-                            currentArr.filter((v: any) => v !== opt.value)
-                          );
-                        } else {
-                          handleFilterChange(key, [...currentArr, opt.value]);
-                        }
-                      } else {
-                        handleFilterChange(key, isSelected ? "" : opt.value);
-                      }
-                    }}
-                  />
-                }
-                label={opt.label}
-              />
-            );
-          })}
-        </Stack>
-      );
+      return { ...prev, [key]: updated };
+    });
+  };
+
+  const handleClearAll = () => {
+    if (!activeCategory) return;
+    const item = hiddenFilters.find((f) => f.key === activeCategory);
+    if (!item) return;
+
+    if (item.type === "MultiSelect") {
+      setFilters((prev) => ({ ...prev, [activeCategory]: [] }));
+    } else {
+      const firstOption = item.options?.[0];
+      if (firstOption) {
+        setFilters((prev) => ({
+          ...prev,
+          [activeCategory]: firstOption.value,
+        }));
+      }
     }
+  };
 
-    if (type === "Date") {
-      return (
-        <TextField
-          label={label}
-          disabled={disabled}
-          type="date"
-          size="small"
-          InputLabelProps={{ shrink: true }}
-          value={value || ""}
-          onChange={(e) => handleFilterChange(key, e.target.value)}
-          fullWidth
-        />
-      );
-    }
-
-    return null;
+  const handleApplyFilters = () => {
+    setAnchorEl(null);
+    setActiveCategory(null);
+    setSearchQuery("");
   };
 
   useEffect(() => {
-    if (openModal && !activeModalFilterKey) {
-      const defaultKey =
-        hiddenFilters.length > 0 ? hiddenFilters[0].key : filterConfig[0]?.key;
-
-      if (defaultKey) setActiveModalFilterKey(defaultKey);
+    // Only set initial category when popover first opens
+    if (anchorEl && hiddenFilters.length > 0 && !activeCategory) {
+      setActiveCategory(hiddenFilters[0].key);
+    } else if (!anchorEl) {
+      setActiveCategory(null);
+      setSearchQuery(""); // Reset search when closing
+      setShowTopN(false); // Reset top N toggle
     }
-  }, [openModal, activeModalFilterKey, filterConfig, hiddenFilters]);
+  }, [anchorEl, hiddenFilters]);
 
-  const activeConfig = filterConfig.find((f) => f.key === activeModalFilterKey);
+  const renderPopUpContent = () => {
+    if (!activeCategory) return null;
+    const item = hiddenFilters.find((f) => f.key === activeCategory);
+    if (!item || item.type !== "MultiSelect") return null;
 
-  return (
-    <>
-      <Stack direction="row" spacing={1.5} alignItems="center">
-        {/* 1. Visible Filters */}
-        {visibleFilters.map((config) => renderInlineInput(config))}
+    const currentSelection = (filters[item.key] as string[]) || [];
+    const allOptions = item.options || [];
 
-        {/* 2. "Filter (n)" Button - CONDITIONAL RENDER */}
-        {showOverflowButton && hiddenFilters.length > 0 && (
-          <Button
-            variant="outlined"
-            endIcon={<ExpandMoreIcon fontSize="small" />}
-            onClick={() => setOpenModal(true)}
-            sx={{ ...dateButtonStyle, minWidth: "auto", px: 2 }}
-          >
-            Filters {showNum ? `(${hiddenFilters.length})` : ""}
-          </Button>
-        )}
-      </Stack>
+    // Filter options based on search
+    const filteredOptions = allOptions.filter((opt) =>
+      String(opt.label || "")
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase())
+    );
 
-      <Dialog
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
-      >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            p: 2,
-            borderBottom: "1px solid #eee",
-          }}
-        >
-          <Typography variant="h6" fontWeight={600}>
-            All Filters
-          </Typography>
-          <IconButton onClick={() => setOpenModal(false)} size="small">
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
+    // Determine which options to display
+    const displayOptions = showTopN
+      ? filteredOptions.slice(0, topN)
+      : filteredOptions;
 
-        <Box sx={modalContentStyle}>
-          <Box sx={modalLeftRailStyle}>
-            {filterConfig.map((config) => {
-              const isActive = activeModalFilterKey === config.key;
-              const hasValue = Array.isArray(filters[config.key])
-                ? filters[config.key].length > 0
-                : !!filters[config.key];
+    // Check if we should show the warning and toggle
+    const shouldShowControls = allOptions.length > topN;
 
-              return (
-                <ListItemButton
-                  key={config.key}
-                  selected={isActive}
-                  disabled={config.disabled}
-                  onClick={() => setActiveModalFilterKey(config.key)}
-                  sx={modalListItemStyle(isActive)}
-                >
-                  <ListItemText
-                    primary={config.label}
-                    primaryTypographyProps={{
-                      variant: "body2",
-                      fontWeight: isActive ? 600 : 500,
-                    }}
-                  />
-                  {hasValue && (
-                    <Box
-                      sx={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: "50%",
-                        bgcolor: "primary.main",
-                        ml: 1,
-                      }}
-                    />
-                  )}
-                </ListItemButton>
-              );
-            })}
-          </Box>
-
-          <Box sx={modalRightRailStyle}>
-            {activeConfig ? (
-              renderModalContent(activeConfig)
-            ) : (
-              <Typography color="text.secondary">
-                Select a filter to configure
-              </Typography>
-            )}
-          </Box>
+    return (
+      <Box sx={modalContentStyle}>
+        {/* Fixed Search Bar */}
+        <Box sx={{ px: 3, pt: 3, pb: 2 }}>
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="Type to search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+              },
+            }}
+          />
         </Box>
 
-        <DialogActions
-          sx={{ p: 2, borderTop: "1px solid #eee", bgcolor: "#F9FAFB" }}
+        {/* Scrollable Checkbox List */}
+        <Box
+          sx={{
+            flex: 1,
+            overflowY: "auto",
+            px: 3,
+          }}
         >
+          {/* Selection Limit Warning & Top N Toggle */}
+          {shouldShowControls && (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mb: 2,
+              }}
+            >
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "#EF4444",
+                  fontSize: "0.75rem",
+                  fontWeight: 400,
+                }}
+              >
+                Max selection limit "{maxSelection}"
+              </Typography>
+              <Box display="flex" alignItems="center" gap={1}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "#374151",
+                    fontSize: "0.875rem",
+                    fontWeight: 400,
+                  }}
+                >
+                  Top {topN}
+                </Typography>
+                <Switch
+                  checked={showTopN}
+                  onChange={(e) => setShowTopN(e.target.checked)}
+                  size="small"
+                  sx={{
+                    "& .MuiSwitch-switchBase.Mui-checked": {
+                      color: "#01458E",
+                    },
+                    "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+                      backgroundColor: "#01458E",
+                    },
+                  }}
+                />
+              </Box>
+            </Box>
+          )}
+
+          {displayOptions.map((opt) => (
+            <Box key={opt.value} sx={{ mb: 1.5 }}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={currentSelection.includes(String(opt.value))}
+                    onChange={() =>
+                      handleMultiSelectChange(activeCategory, String(opt.value))
+                    }
+                    disabled={
+                      !currentSelection.includes(String(opt.value)) &&
+                      currentSelection.length >= maxSelection
+                    }
+                    sx={{
+                      color: "#B0B8C4",
+                      "&.Mui-checked": {
+                        color: "#01458E",
+                      },
+                    }}
+                  />
+                }
+                label={
+                  <Box>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: "#1F2937",
+                        fontSize: "0.875rem",
+                        fontWeight: 400,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {opt.label}
+                    </Typography>
+                    {opt.subtitle && (
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "#6B7280",
+                          fontSize: "0.75rem",
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        {opt.subtitle}
+                      </Typography>
+                    )}
+                  </Box>
+                }
+              />
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    );
+  };
+
+  return (
+    <Box display="flex" alignItems="center" gap={1.5}>
+      {/* INLINE FILTERS */}
+      {inlineFilters.map((item) => (
+        <Box key={item.key}>{renderInlineInput(item)}</Box>
+      ))}
+
+      {/* OVERFLOW BUTTON (FILTERS) */}
+      {showOverflowButton && hiddenFilters.length > 0 && (
+        <>
           <Button
-            onClick={() => setFilters({})}
-            color="inherit"
-            sx={{ mr: "auto", color: "text.secondary" }}
+            variant="outlined"
+            onClick={(e) => setAnchorEl(e.currentTarget)}
+            sx={{
+              ...dropdownStyle,
+              textTransform: "none",
+              px: 2,
+              borderColor: "#E5E7EB",
+              "& .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#E5E7EB",
+              },
+              "&:hover .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#B0B8C4",
+              },
+              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                borderColor: "primary.main",
+              },
+            }}
           >
-            Clear All
+            Filters ({hiddenFilters.length})
           </Button>
-          <Button
-            onClick={() => setOpenModal(false)}
-            variant="contained"
-            disableElevation
+
+          <Popover
+            open={Boolean(anchorEl)}
+            anchorEl={anchorEl}
+            onClose={() => setAnchorEl(null)}
+            anchorOrigin={{
+              vertical: "top",
+              horizontal: "right",
+            }}
+            transformOrigin={{
+              vertical: "top",
+              horizontal: "right",
+            }}
+            slotProps={{
+              paper: {
+                sx: {
+                  borderRadius: 3,
+                  overflow: "hidden",
+                  // width: 500,
+                  // maxHeight: 600,
+                  // mt: 1,
+                  boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.15)",
+                },
+              },
+            }}
           >
-            Apply Filters
-          </Button>
-        </DialogActions>
-      </Dialog>
+            <Box display="flex" flexDirection="column" width={500} height={450}>
+              {/* FULL WIDTH HEADER */}
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  py: 2,
+                  px: 3,
+                  borderBottom: "1px solid #E5E7EB",
+                }}
+              >
+                <Typography variant="h6" fontWeight={600} color="#01458E">
+                  Filters
+                </Typography>
+                <IconButton size="small" onClick={() => setAnchorEl(null)}>
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              </Box>
+
+              {/* SPLIT LAYOUT: Left Categories + Right Content */}
+              <Box display="flex" flex={1} overflow="hidden">
+                {/* LEFT RAIL: Category List */}
+                <Box sx={modalLeftRailStyle}>
+                  {hiddenFilters.map((item) => (
+                    <Box
+                      key={item.key}
+                      onClick={() => {
+                        setActiveCategory(item.key);
+                        setSearchQuery(""); // Reset search when switching categories
+                      }}
+                      sx={{
+                        p: 2,
+                        cursor: "pointer",
+                        bgcolor:
+                          activeCategory === item.key
+                            ? "#EEF5FF"
+                            : "transparent",
+                        borderLeft:
+                          activeCategory === item.key
+                            ? "3px solid #01458E"
+                            : "3px solid transparent",
+                        "&:hover": {
+                          bgcolor: "#F3F4F6",
+                        },
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        fontWeight={activeCategory === item.key ? 600 : 400}
+                        color={
+                          activeCategory === item.key ? "#01458E" : "#52525B"
+                        }
+                      >
+                        {item.label}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+
+                {/* RIGHT RAIL: Filter Content */}
+                <Box sx={modalRightRailStyle}>
+                  {/* Content */}
+                  {renderPopUpContent()}
+
+                  {/* Footer Actions */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      gap: 1.5,
+                      p: 2,
+                      borderTop: "1px solid #E5E7EB",
+                    }}
+                  >
+                    <Button
+                      variant="outlined"
+                      onClick={handleClearAll}
+                      sx={{
+                        textTransform: "none",
+                        color: "#52525B",
+                        borderColor: "#E5E7EB",
+                        "&:hover": {
+                          bgcolor: "#F3F4F6",
+                          borderColor: "#B0B8C4",
+                        },
+                      }}
+                    >
+                      Clear
+                    </Button>
+                    <Button
+                      variant="contained"
+                      disableElevation
+                      onClick={handleApplyFilters}
+                      sx={{
+                        textTransform: "none",
+                        bgcolor: "#01458E",
+                        "&:hover": { bgcolor: "#013A75" },
+                      }}
+                    >
+                      Apply
+                    </Button>
+                  </Box>
+                </Box>
+              </Box>
+            </Box>
+          </Popover>
+        </>
+      )}
 
       {/* DATE FILTER POPOVER */}
       {activeDateKey && (
@@ -632,6 +826,6 @@ export default function Filter({
           }}
         />
       )}
-    </>
+    </Box>
   );
 }

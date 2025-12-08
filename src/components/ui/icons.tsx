@@ -7,7 +7,7 @@ export const FilterIcon = (props: SvgIconProps) => (
     <path
       d="M14.6667 2H1.33333L6.66667 8.30667V12.6667L9.33333 14V8.30667L14.6667 2Z"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1"
       strokeLinecap="round"
       strokeLinejoin="round"
       fill="none"

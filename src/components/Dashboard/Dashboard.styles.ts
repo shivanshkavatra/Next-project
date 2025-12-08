@@ -151,9 +151,10 @@ export const dateButtonStyle: SxProps<Theme> = {
 // --- Modal Styles ---
 export const modalContentStyle: SxProps<Theme> = {
   display: "flex",
-  height: "350px",
-  p: 0,
+  flexDirection: "column",
+  flex: 1,
   overflow: "hidden",
+  // width: "50%",
 };
 
 export const modalLeftRailStyle: SxProps<Theme> = {
