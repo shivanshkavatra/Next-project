@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { Box, Typography, Button, Stack } from "@mui/material";
-import GenericTable from "../../GenericTable";
+import GenericTable from "../../reusables/GenericTable";
 import Filter from "../../Filter/Filter"; 
 import { summaryContainerStyle } from "../Dashboard.styles";
 import { TableColumn, FilterConfigItem, FilterState } from "../../../types";

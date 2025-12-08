@@ -9,7 +9,7 @@ import {
   tableContainerStyle
 } from "./Dashboard.styles";
 import { DashboardCardProps } from "../../types";
-import GenericTable from "../GenericTable"; 
+import GenericTable from "../reusables/GenericTable"; 
 
 export default function DashboardCard<T>({
   title,
