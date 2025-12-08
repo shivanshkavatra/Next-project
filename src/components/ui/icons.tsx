@@ -1,6 +1,54 @@
 import React from "react";
 import { SvgIcon, SvgIconProps, Typography } from "@mui/material";
-import { CITY_COLORS } from "@/src/constants/cityColors";
+
+
+export const FilterIcon = (props: SvgIconProps) => (
+  <SvgIcon {...props} viewBox="0 0 16 16">
+    <path
+      d="M14.6667 2H1.33333L6.66667 8.30667V12.6667L9.33333 14V8.30667L14.6667 2Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  </SvgIcon>
+);
+
+export const DropdownIcon = (props: SvgIconProps) => (
+  <SvgIcon {...props} viewBox="0 0 16 16">
+    <path
+      d="M4 6L8 10L12 6"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  </SvgIcon>
+);
+
+export const SearchIconCustom = (props: SvgIconProps) => (
+  <SvgIcon {...props} viewBox="0 0 16 16">
+    <path
+      d="M7.33333 12.6667C10.2789 12.6667 12.6667 10.2789 12.6667 7.33333C12.6667 4.38781 10.2789 2 7.33333 2C4.38781 2 2 4.38781 2 7.33333C2 10.2789 4.38781 12.6667 7.33333 12.6667Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+    <path
+      d="M14 14L11.1 11.1"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  </SvgIcon>
+);
+
 
 export const BoxIcon = (props: SvgIconProps) => (
   <SvgIcon
