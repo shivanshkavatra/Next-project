@@ -85,3 +85,13 @@ export interface OrderStats {
   count: number;
   qty: number;
 }
+
+
+export interface FilterProps {
+  filterConfig: FilterConfigItem[];
+  filters: FilterState;
+  setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
+  maxInline?: number;
+  showOverflowButton?: boolean;
+  showNum: boolean;
+}

@@ -17,6 +17,15 @@ const DASHBOARD_TABS = [
   { label: "Stock Overview" },
 ];
 
+// Helper function to format today's date
+const getTodayFormatted = () => {
+  const today = new Date();
+  const day = String(today.getDate()).padStart(2, "0");
+  const month = today.toLocaleString("en-US", { month: "short" });
+  const year = today.getFullYear();
+  return `Today (${day} ${month} ${year})`;
+};
+
 // 2. FILTER CONFIGURATION
 const DASHBOARD_FILTERS: FilterConfigItem[] = [
   {
@@ -43,8 +52,7 @@ const DASHBOARD_FILTERS: FilterConfigItem[] = [
   {
     type: "Date",
     key: "date",
-    label: "Today (01 Apr 2024)",
-    disabled: true,
+    label: getTodayFormatted(),
   },
   {
     type: "MultiSelect",
@@ -63,7 +71,7 @@ export default function DashboardNav() {
   const [filters, setFilters] = useState<FilterState>({
     orderType: "Domestic",
     city: "Gurugram",
-    date: "Today (01 Apr 2024)",
+    date: getTodayFormatted(),
   });
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -80,9 +88,14 @@ export default function DashboardNav() {
         justifyContent: "space-between",
         alignItems: "center",
         py: 2,
-        px: 3,
+        px: 5,
         bgcolor: "white",
         borderBottom: "1px solid #E5E7EB",
+        position: "fixed",
+        zIndex: 1000,
+        top: 0,
+        left: 0,
+        right: 0,
       }}
     >
       {/* LEFT SIDE: Flexible Tabs */}

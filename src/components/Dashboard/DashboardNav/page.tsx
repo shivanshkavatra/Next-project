@@ -34,9 +34,14 @@ export default function DashboardNav() {
         justifyContent: "space-between",
         alignItems: "center",
         py: 2,
-        px: 3,
+        px: 5,
         bgcolor: "white",
         borderBottom: "1px solid #E5E7EB",
+        position: "fixed",
+        zIndex: 1000,
+        top: 0,
+        left: 0,
+        right: 0,
       }}
     >
       {/* LEFT SIDE: Flexible Tabs */}
